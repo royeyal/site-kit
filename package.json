@@ -1,6 +1,6 @@
 {
   "name": "site-kit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Small browser modules shared by Roy Eyal's own sites",
   "private": true,
   "type": "module",
@@ -8,12 +8,15 @@
     "node": ">=24"
   },
   "exports": {
-    "./*.js": "./src/*.js"
+    "./*.js": "./src/*.js",
+    "./*.css": "./src/*.css"
   },
   "files": [
     "src"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "scripts": {
     "test": "node --test 'test/**/*.test.js'",
     "format": "prettier --write .",

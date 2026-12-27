@@ -2,22 +2,36 @@
 
 Small browser modules shared by my own sites. Behavior only: every site has its own look and brings its own CSS. Plain JavaScript, no dependencies.
 
-| Module      | What it does                                                                               |
-| ----------- | ------------------------------------------------------------------------------------------ |
-| `sheet.js`  | `setUpSheet(element, { enabled, onClose })`: swipe a bottom sheet down to close it         |
-| `toast.js`  | `toast(text, button, action, time)` and `hideToast()`: a short message, styled by `.toast` |
-| `saving.js` | `createSaver({ send, onTrouble, onSaved })`: sends changes in order, and keeps failed ones |
+| Module          | What it does                                                                                               |
+| --------------- | ---------------------------------------------------------------------------------------------------------- |
+| `sheet.js`      | `setUpSheet(element, { enabled, onClose })`: swipe a bottom sheet down to close it                         |
+| `toast.js`      | `toast(text, button, action, time)` and `hideToast()`: a short message, styled by `.toast`                 |
+| `saving.js`     | `createSaver({ send, onTrouble, onSaved })`: sends changes in order, and keeps failed ones                 |
+| `theme.js`      | `setUpTheme(host)`: Auto, Light or Dark with icons, and the new theme opens as a circle. Needs `theme.css` |
+| `search-key.js` | `setUpSearchKey(input)`: `/` goes to the search, also with a Hebrew keyboard                               |
 
 ## Using it
 
 It isn't on npm. A project installs one version of it from GitHub:
 
 ```json
-"site-kit": "github:royeyal/site-kit#v1.0.0"
+"site-kit": "github:royeyal/site-kit#v1.1.0"
 ```
 
 ```js
 import { toast } from 'site-kit/toast.js';
+```
+
+```css
+@import 'site-kit/theme.css';
+```
+
+While the new theme opens, `<html>` has `[data-theme-opening]`. Safari leaves out every `backdrop-filter` in that time, so make glass solid when there is text behind it:
+
+```css
+[data-theme-opening] .sheet {
+  background: var(--page);
+}
 ```
 
 npm 12 refuses packages from GitHub, so the project needs this line in its `.npmrc`. `root` allows only the ones it asks for itself:
