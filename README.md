@@ -45,4 +45,9 @@ allow-git=root
 1. Change the code here, then `npm test` and `npm run format`.
 2. To try it in a project before there is a new version: `npm install --no-save ../site-kit` there. `npm ci` puts the real one back.
 3. `npm version patch` (or `minor`, or `major` if a project has to change too), then `git push --follow-tags`.
-4. In each project: `npm install github:royeyal/site-kit#v<version>`.
+4. In each project, first the lock file and then the package. In one step, npm 12 refuses the update:
+
+   ```bash
+   npm install --package-lock-only site-kit@github:royeyal/site-kit#v<version>
+   npm ci
+   ```
