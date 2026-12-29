@@ -63,8 +63,7 @@ function pretendLine({ direction = 'ltr' } = {}) {
       observe() {}
     },
   });
-  const swipe = setUpSwipe(host);
-  measure();
+  const swipe = setUpSwipe(host); // it is measured at once
   /** More than 0 is towards the end. */
   const pull = (x) => {
     slide.scrollLeft = (80 + x) * sign;
@@ -77,7 +76,9 @@ function pretendLine({ direction = 'ltr' } = {}) {
 }
 
 test('a line starts in the middle, in both directions of writing', () => {
-  assert.equal(pretendLine().slide.scrollLeft, 80);
+  const { slide, swipe, line } = pretendLine();
+  assert.equal(slide.scrollLeft, 80);
+  assert.equal(swipe.isOpen(line), false);
   assert.equal(pretendLine({ direction: 'rtl' }).slide.scrollLeft, -80);
 });
 
@@ -114,6 +115,7 @@ test('a touch beside it closes it, and measuring again leaves it open', () => {
   pull(160);
   measure();
   assert.equal(swipe.offset(line), 160);
+  assert.equal(swipe.isOpen(line), true);
   touchBeside();
   assert.equal(slide.scrollLeft, 80);
 });

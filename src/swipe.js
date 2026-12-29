@@ -30,7 +30,7 @@ export function setUpSwipe(host) {
     const slide = slideOf(line);
     return slide ? slide.scrollLeft * turn(slide) - rest(slide) : 0;
   };
-  const isOpen = (line) => Math.abs(offset(line)) > STILL;
+  const isOpen = (line) => 'swiped' in line.dataset;
 
   function draw(line) {
     const x = offset(line);
@@ -73,17 +73,19 @@ export function setUpSwipe(host) {
 
   // A line starts in the middle. That can only be set once it has a size, so also
   // when a panel opens, and again when the screen turns.
+  function start(slide) {
+    const line = slide.closest('[data-swipe]');
+    if (line && slide.offsetWidth && !isOpen(line)) put(line, 0);
+  }
   const sizes = new ResizeObserver((entries) => {
-    for (const { target } of entries) {
-      const line = target.closest('[data-swipe]');
-      if (line && target.offsetWidth && !line.dataset.swiped) put(line, 0);
-    }
+    for (const { target } of entries) start(target);
   });
   const watch = () => {
     for (const slide of host.querySelectorAll(
       '[data-slide]:not([data-seen])'
     )) {
       slide.dataset.seen = '';
+      start(slide);
       sizes.observe(slide);
     }
   };
