@@ -4,11 +4,9 @@
 // and Safari 27 ignores `transition: display` on one, so the panel leaves first,
 // with [data-leaving], and closes after that.
 
-const LONGEST = 450; // ms, for the way out
-
 export const isLeaving = (dialog) => 'leaving' in dialog.dataset;
 
-async function close(dialog) {
+async function close(dialog, longest) {
   if (!dialog.open || isLeaving(dialog)) return;
   dialog.dataset.leaving = '';
   delete dialog.dataset.arrived;
@@ -16,7 +14,7 @@ async function close(dialog) {
   // A busy browser or a hidden tab may never finish them.
   await Promise.race([
     Promise.allSettled(animations.map((a) => a.finished)),
-    new Promise((done) => setTimeout(done, LONGEST)),
+    new Promise((done) => setTimeout(done, longest)),
   ]);
   delete dialog.dataset.leaving;
   dialog.close();
@@ -24,15 +22,21 @@ async function close(dialog) {
 
 /** Closes with Escape, a [data-dismiss] button, or a click beside the panel,
     unless `mayLeave` says no. It may take its time, to ask something first.
+    `longest` is how many ms the way out can take. After that the panel is gone,
+    so with a slow motion in the CSS, make it a little more than that.
     Returns the function that closes it anyway. */
-export function setUpPanel(dialog, mayLeave = () => true) {
+export function setUpPanel(
+  dialog,
+  mayLeave = () => true,
+  { longest = 450 } = {}
+) {
   let asking = false;
   async function leave(event) {
     event.preventDefault();
     if (asking) return;
     asking = true;
     try {
-      if (await mayLeave()) close(dialog);
+      if (await mayLeave()) close(dialog, longest);
     } finally {
       asking = false;
     }
@@ -59,5 +63,5 @@ export function setUpPanel(dialog, mayLeave = () => true) {
     if (dialog.open && !isLeaving(dialog)) dialog.dataset.arrived = '';
   });
 
-  return () => close(dialog);
+  return () => close(dialog, longest);
 }

@@ -72,7 +72,10 @@ async function open(theme, element) {
   );
 }
 
-/** Fills `host` with the three choices. Its look is up to the page. */
+/** Fills `host` with the three choices. Its look is up to the page.
+    Returns a function that gives them other names, for a page in more than one
+    language: rename({ label: 'ערכת צבעים', system: 'אוטומטי', light: 'בהיר',
+    dark: 'כהה' }). What is left out stays as it is. */
 export function setUpTheme(host) {
   const saved = localStorage.getItem('theme');
   const now = saved in CHOICES ? saved : 'system';
@@ -85,4 +88,10 @@ export function setUpTheme(host) {
     keep(target.value);
     open(target.value, target.parentElement);
   });
+
+  return ({ label, ...names }) => {
+    if (label) host.setAttribute('aria-label', label);
+    for (const [value, name] of Object.entries(names))
+      host.querySelector(`[value=${value}] + span`).lastChild.data = name;
+  };
 }

@@ -84,3 +84,11 @@ test('it closes too when the way out never ends', async () => {
   await closed;
   assert.equal(dialog.open, false);
 });
+
+test('a slow way out gets the time it asks for', async () => {
+  const { dialog } = pretendDialog([{ finished: new Promise(() => {}) }]);
+  const start = performance.now();
+  await setUpPanel(dialog, undefined, { longest: 600 })();
+  assert.ok(performance.now() - start >= 590);
+  assert.equal(dialog.open, false);
+});

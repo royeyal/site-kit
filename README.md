@@ -2,22 +2,23 @@
 
 Small browser modules shared by my own sites. Behavior only: every site has its own look and brings its own CSS. Plain JavaScript, no dependencies.
 
-| Module          | What it does                                                                                                            |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `sheet.js`      | `setUpSheet(element, { enabled, onClose })`: swipe a bottom sheet down to close it                                      |
-| `toast.js`      | `toast(text, button, action, time)` and `hideToast()`: a short message, styled by `.toast`                              |
-| `saving.js`     | `createSaver({ send, onTrouble, onSaved })`: sends changes in order, and keeps failed ones                              |
-| `theme.js`      | `setUpTheme(host)`: Auto, Light or Dark with icons, and the new theme opens as a circle. Needs `theme.css`              |
-| `search-key.js` | `setUpSearchKey(input)`: `/` goes to the search, also with a Hebrew keyboard                                            |
-| `side.js`       | `setUpSide({ side, toggle, scrim, narrow, move })`: a sidebar that stays as it was left, and a sheet on a narrow screen |
-| `panel.js`      | `setUpPanel(dialog, mayLeave)`: the ways to close a `<dialog>`, with its way out. `mayLeave` can ask first              |
+| Module          | What it does                                                                                                                                                           |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sheet.js`      | `setUpSheet(element, { enabled, onClose })`: swipe a bottom sheet down to close it                                                                                     |
+| `toast.js`      | `toast(text, button, action, time)` and `hideToast()`: a short message, styled by `.toast`                                                                             |
+| `saving.js`     | `createSaver({ send, onTrouble, onSaved, keepAs })`: sends changes in order, and keeps failed ones. With `keepAs`, also after the page was closed                      |
+| `theme.js`      | `setUpTheme(host)`: Auto, Light or Dark with icons, and the new theme opens as a circle. Needs `theme.css`. Returns a function that renames them, for another language |
+| `search-key.js` | `setUpSearchKey(input)`: `/` goes to the search, also with a Hebrew keyboard                                                                                           |
+| `side.js`       | `setUpSide({ side, toggle, scrim, narrow, move })`: a sidebar that stays as it was left, and a sheet on a narrow screen                                                |
+| `panel.js`      | `setUpPanel(dialog, mayLeave, { longest })`: the ways to close a `<dialog>`, with its way out. `mayLeave` can ask first, and `longest` allows a slow one               |
+| `keyboard.js`   | `watchKeyboard(fields)`: tells the CSS which part of the page the on-screen keyboard leaves free                                                                       |
 
 ## Using it
 
 It isn't on npm. A project installs one version of it from GitHub:
 
 ```json
-"site-kit": "github:royeyal/site-kit#v1.2.0"
+"site-kit": "github:royeyal/site-kit#v1.3.0"
 ```
 
 ```js
@@ -36,7 +37,7 @@ While the new theme opens, `<html>` has `[data-theme-opening]`. Safari leaves ou
 }
 ```
 
-What the CSS can use: `[data-side]` on `<html>`, `open` or `closed`. `[data-leaving]` on a panel that is about to close, and `[data-arrived]` once it is in place.
+What the CSS can use: `[data-side]` on `<html>`, `open` or `closed`. `[data-leaving]` on a panel that is about to close, and `[data-arrived]` once it is in place. `[data-keyboard]`, `--seen` and `--seen-top` on `<html>`, for a page with an on-screen keyboard.
 
 npm 12 refuses packages from GitHub, so the project needs this line in its `.npmrc`. `root` allows only the ones it asks for itself:
 
