@@ -1,7 +1,7 @@
 {
   "name": "site-kit",
   "version": "1.5.0",
-  "description": "Small browser modules shared by Roy Eyal's own sites",
+  "description": "Small modules shared by Roy Eyal's own sites",
   "private": true,
   "type": "module",
   "engines": {
@@ -23,6 +23,15 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "jose": "^6.3.1",
     "prettier": "^3.10.3"
+  },
+  "peerDependencies": {
+    "jose": "^6.3.1"
+  },
+  "peerDependenciesMeta": {
+    "jose": {
+      "optional": true
+    }
   }
 }
