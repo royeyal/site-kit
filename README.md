@@ -1,10 +1,13 @@
 # site-kit
 
-Small browser modules shared by my own sites. Behavior and a few measurements: every site has its own look and brings its own CSS. Plain JavaScript, no dependencies.
+Small modules shared by my own sites. Behavior and a few measurements: every site has its own look and brings its own CSS. Plain JavaScript. Only `worker/access.js` needs a package, `jose`, and only the site that uses it has to install it.
+
+### In the browser
 
 | Module          | What it does                                                                                                                                                                                          |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `sheet.js`      | `setUpSheet(element, { enabled, onClose })`: swipe a bottom sheet down to close it                                                                                                                    |
+| `html.js`       | `esc(text)`, `icon(name)`, `$` and `$$`: for markup that is written as text                                                                                                                           |
 | `sheet.css`     | Where a sheet or panel ends near the bottom of an iPhone's screen: the gap, corners that follow those of the screen, and room for the home indicator. Only measurements, as custom properties         |
 | `stuck.js`      | `watchStuck({ host, sections, scroller, edge })`: `[data-stuck]` on the section whose sticky heading is held at the top. Returns a function that looks again                                          |
 | `swipe.js`      | `setUpSwipe(host)`: lines that open to both sides, with buttons that pop up one after the other. The markup is at the top of the file. Returns `{ offset, isOpen, put, close }`                       |
@@ -17,6 +20,15 @@ Small browser modules shared by my own sites. Behavior and a few measurements: e
 | `side.js`       | `setUpSide({ side, toggle, scrim, narrow, move })`: a sidebar that stays as it was left, and a sheet on a narrow screen                                                                               |
 | `panel.js`      | `setUpPanel(dialog, mayLeave, { longest })`: the ways to close a `<dialog>`, with its way out. `mayLeave` can ask first, and `longest` allows a slow one                                              |
 | `keyboard.js`   | `watchKeyboard(fields)`: tells the CSS which part of the page the on-screen keyboard leaves free                                                                                                      |
+
+### In the Worker, in scripts and in Vite
+
+| Module                | What it does                                                                                                                                                                             |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `worker/access.js`    | `accessToken(request, { team, audience })`: the second lock behind Cloudflare Access. What a valid token says, or `null`. The site decides who may do what                               |
+| `scripts/d1.js`       | `openDatabase({ database, live })`: SQL on a D1 database from a script, through `cf`. Only `live: true` reaches the live one. Returns `{ sql, rows, inBatches }`                         |
+| `vite/touch-icon.js`  | `touchIcon()`: a plugin that puts the Home Screen icon inside the page, for a site behind a login                                                                                        |
+| `vite/start-again.js` | `startAgain(words)`: a plugin for the minute after a deploy, when a file can still be missing. The page says "One moment…" and tries again. Needs `<!-- start-again -->` in the `<head>` |
 
 ## Using it
 
@@ -42,7 +54,7 @@ While the new theme opens, `<html>` has `[data-theme-opening]`. Safari leaves ou
 }
 ```
 
-`sheet.css` gives four measurements. The comments in the file say what each is for:
+`sheet.css` gives five measurements. `--card-round` is for cards on the page: they look like the sheet, unless the site says something else. The comments in the file say what each is for:
 
 ```css
 .sheet {

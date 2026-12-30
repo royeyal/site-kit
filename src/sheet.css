@@ -9,11 +9,15 @@
      }
 
    Needs `viewport-fit=cover` in the page, or the safe area is always 0. A site can
-   change --sheet-gap and --sheet-round, in a :root of its own after this file. */
+   change --sheet-gap, --sheet-round and --card-round, in a :root of its own after
+   this file. */
 :root {
   --sheet-gap: 0.5rem; /* between the sheet and the edges of the screen */
   --sheet-round: 2rem; /* a corner that isn't near a corner of the screen */
   --sheet-corner: var(--sheet-round); /* the two at the bottom */
+  --card-round: var(
+    --sheet-round
+  ); /* a card on the page looks like the sheet */
   /* What the last button inside needs, to stay above the home indicator. Lines
      that scroll may go behind it. */
   --sheet-clear: max(0px, env(safe-area-inset-bottom, 0px) - var(--sheet-gap));
