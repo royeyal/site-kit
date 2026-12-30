@@ -1,6 +1,6 @@
 # site-kit
 
-Small browser modules shared by my own sites. Behavior only: every site has its own look and brings its own CSS. Plain JavaScript, no dependencies.
+Small browser modules shared by my own sites. Behavior and a few measurements: every site has its own look and brings its own CSS. Plain JavaScript, no dependencies.
 
 | Module          | What it does                                                                                                                                                                                          |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -23,7 +23,7 @@ Small browser modules shared by my own sites. Behavior only: every site has its 
 It isn't on npm. A project installs one version of it from GitHub:
 
 ```json
-"site-kit": "github:royeyal/site-kit#v1.4.0"
+"site-kit": "github:royeyal/site-kit#v1.5.0"
 ```
 
 ```js
@@ -53,6 +53,8 @@ While the new theme opens, `<html>` has `[data-theme-opening]`. Safari leaves ou
 }
 ```
 
+**A toast goes into the topmost open panel, and away with it.** So with a button such as Undo, wait until the panel has closed: `await close()`, and then `toast()`.
+
 **Don't focus a field while its panel is still sliding in, on a phone.** Safari 27.3 then scrolls the page behind the panel, and not what is in it. Focus the title instead, and let the keyboard come when the field is pressed.
 
 What the CSS can use: `[data-side]` on `<html>`, `open` or `closed`. `[data-leaving]` on a panel that is about to close, and `[data-arrived]` once it is in place. `[data-stuck]` on a section whose heading is held at the top. `[data-swiped]`, which is `start` or `end`, and `[data-full]` on a line, and `[data-in]` on its buttons. `.sorting` on a list, and `.lifted` and `.landing` on the row that moves. `[data-keyboard]`, `--seen` and `--seen-top` on `<html>`, for a page with an on-screen keyboard.
@@ -67,8 +69,9 @@ allow-git=root
 
 1. Change the code here, then `npm test` and `npm run format`.
 2. To try it in a project before there is a new version: `npm install --no-save ../site-kit` there. `npm ci` puts the real one back.
-3. `npm version patch` (or `minor`, or `major` if a project has to change too), then `git push --follow-tags`.
-4. In each project, first the lock file and then the package. In one step, npm 12 refuses the update:
+3. A new module: add it to the table above. Change the version under "Using it" too.
+4. `npm version patch` (or `minor`, or `major` if a project has to change too), then `git push --follow-tags`.
+5. In each project, first the lock file and then the package. In one step, npm 12 refuses the update:
 
    ```bash
    npm install --package-lock-only site-kit@github:royeyal/site-kit#v<version>
