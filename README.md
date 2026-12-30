@@ -67,6 +67,14 @@ While the new theme opens, `<html>` has `[data-theme-opening]`. Safari leaves ou
 
 **A toast goes into the topmost open panel, and away with it.** So with a button such as Undo, wait until the panel has closed: `await close()`, and then `toast()`.
 
+**A bar that floats above the keyboard** stays there as long as there is a keyboard. Not as long as its field has the focus: a press on another button in the bar takes that away first, and the bar would drop from under the finger.
+
+```css
+[data-keyboard]:not(:has(dialog[open])) .toolbar {
+  bottom: calc(100% - var(--seen-top) - var(--seen) + 0.625rem);
+}
+```
+
 **Don't focus a field while its panel is still sliding in, on a phone.** Safari 27.3 then scrolls the page behind the panel, and not what is in it. Focus the title instead, and let the keyboard come when the field is pressed.
 
 What the CSS can use: `[data-side]` on `<html>`, `open` or `closed`. `[data-leaving]` on a panel that is about to close, and `[data-arrived]` once it is in place. `[data-stuck]` on a section whose heading is held at the top. `[data-swiped]`, which is `start` or `end`, and `[data-full]` on a line, and `[data-in]` on its buttons. `.sorting` on a list, and `.lifted` and `.landing` on the row that moves. `[data-keyboard]`, `--seen` and `--seen-top` on `<html>`, for a page with an on-screen keyboard.
