@@ -1,0 +1,40 @@
+/* Where a sheet or a panel ends near the bottom of an iPhone's screen. Only the
+   measurements, the look is the site's own:
+
+     .sheet {
+       bottom: var(--sheet-gap);
+       padding-bottom: calc(1rem + var(--sheet-clear));
+       border-radius: var(--sheet-round) var(--sheet-round)
+         var(--sheet-corner) var(--sheet-corner);
+     }
+
+   Needs `viewport-fit=cover` in the page, or the safe area is always 0. A site can
+   change --sheet-gap and --sheet-round, in a :root of its own after this file. */
+:root {
+  --sheet-gap: 0.5rem; /* between the sheet and the edges of the screen */
+  --sheet-round: 2rem; /* a corner that isn't near a corner of the screen */
+  --sheet-corner: var(--sheet-round); /* the two at the bottom */
+  /* What the last button inside needs, to stay above the home indicator. Lines
+     that scroll may go behind it. */
+  --sheet-clear: max(0px, env(safe-area-inset-bottom, 0px) - var(--sheet-gap));
+}
+
+/* On a phone the bottom corners follow those of the screen: its radius less the
+   gap. CSS can't ask for that radius. It's 62px on an iPhone 18 Pro. Without a safe
+   area there is a toolbar below the sheet, or a home button, and nothing to
+   follow. */
+@media (max-width: 500px) {
+  :root {
+    --sheet-corner: clamp(
+      var(--sheet-round),
+      env(safe-area-inset-bottom, 0px) * 99,
+      62px - var(--sheet-gap)
+    );
+  }
+}
+
+/* Above the keyboard it isn't at the edge of the screen: see keyboard.js. */
+:root[data-keyboard] {
+  --sheet-corner: var(--sheet-round);
+  --sheet-clear: 0px;
+}

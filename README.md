@@ -5,6 +5,8 @@ Small browser modules shared by my own sites. Behavior only: every site has its 
 | Module          | What it does                                                                                                                                                                                          |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `sheet.js`      | `setUpSheet(element, { enabled, onClose })`: swipe a bottom sheet down to close it                                                                                                                    |
+| `sheet.css`     | Where a sheet or panel ends near the bottom of an iPhone's screen: the gap, corners that follow those of the screen, and room for the home indicator. Only measurements, as custom properties         |
+| `stuck.js`      | `watchStuck({ host, sections, scroller, edge })`: `[data-stuck]` on the section whose sticky heading is held at the top. Returns a function that looks again                                          |
 | `swipe.js`      | `setUpSwipe(host)`: lines that open to both sides, with buttons that pop up one after the other. The markup is at the top of the file. Returns `{ offset, isOpen, put, close }`                       |
 | `sorting.js`    | `setUpSorting({ host, scroller, handle, keyOf, onSort, onEnd, enabled, landing, easing })`: drags the rows of a list as in iOS. The CSS that it needs is at the top of the file. Returns `{ isBusy }` |
 | `press.js`      | `onPress(host, selector, action)`: a press that also counts when it comes right after another. Safari sends no click for that one                                                                     |
@@ -40,7 +42,20 @@ While the new theme opens, `<html>` has `[data-theme-opening]`. Safari leaves ou
 }
 ```
 
-What the CSS can use: `[data-side]` on `<html>`, `open` or `closed`. `[data-leaving]` on a panel that is about to close, and `[data-arrived]` once it is in place. `[data-swiped]`, which is `start` or `end`, and `[data-full]` on a line, and `[data-in]` on its buttons. `.sorting` on a list, and `.lifted` and `.landing` on the row that moves. `[data-keyboard]`, `--seen` and `--seen-top` on `<html>`, for a page with an on-screen keyboard.
+`sheet.css` gives four measurements. The comments in the file say what each is for:
+
+```css
+.sheet {
+  bottom: var(--sheet-gap);
+  padding-bottom: calc(1rem + var(--sheet-clear));
+  border-radius: var(--sheet-round) var(--sheet-round) var(--sheet-corner)
+    var(--sheet-corner);
+}
+```
+
+**Don't focus a field while its panel is still sliding in, on a phone.** Safari 27.3 then scrolls the page behind the panel, and not what is in it. Focus the title instead, and let the keyboard come when the field is pressed.
+
+What the CSS can use: `[data-side]` on `<html>`, `open` or `closed`. `[data-leaving]` on a panel that is about to close, and `[data-arrived]` once it is in place. `[data-stuck]` on a section whose heading is held at the top. `[data-swiped]`, which is `start` or `end`, and `[data-full]` on a line, and `[data-in]` on its buttons. `.sorting` on a list, and `.lifted` and `.landing` on the row that moves. `[data-keyboard]`, `--seen` and `--seen-top` on `<html>`, for a page with an on-screen keyboard.
 
 npm 12 refuses packages from GitHub, so the project needs this line in its `.npmrc`. `root` allows only the ones it asks for itself:
 
