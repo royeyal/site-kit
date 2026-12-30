@@ -35,7 +35,7 @@ Small modules shared by my own sites. Behavior and a few measurements: every sit
 It isn't on npm. A project installs one version of it from GitHub:
 
 ```json
-"site-kit": "github:royeyal/site-kit#v1.6.0"
+"site-kit": "github:royeyal/site-kit#v1.7.0"
 ```
 
 ```js
