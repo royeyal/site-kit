@@ -30,7 +30,9 @@ function open(words, { lang = 'en', theme, onLine = true } = {}) {
   vm.runInNewContext(script, context);
   return seen;
 }
-const missing = (file) => ({ target: { src: `${SITE}${file}` } });
+const missing = (file, tagName = 'SCRIPT') => ({
+  target: { tagName, src: `${SITE}${file}` },
+});
 
 test('a missing file: it says so, asks for the file again, and reloads', async () => {
   const seen = open();
@@ -45,8 +47,13 @@ test('a missing file: it says so, asks for the file again, and reloads', async (
 
 test('a missing picture is no reason to reload', () => {
   const seen = open();
-  seen.waiting.error(missing('/pictures/a.svg'));
-  seen.waiting.error({ target: { src: 'https://y.test/assets/a.js' } });
+  seen.waiting.error(missing('/pictures/a.svg', 'IMG'));
+  // Also from the same folder as the script: without a signal, a photo that was
+  // never seen before would cover the whole page.
+  seen.waiting.error(missing('/assets/a.jpg', 'IMG'));
+  seen.waiting.error({
+    target: { tagName: 'SCRIPT', src: 'https://y.test/assets/a.js' },
+  });
   seen.waiting.error({ target: {} });
   assert.equal(seen.shown.length, 0);
   assert.equal(seen.timers.length, 0);

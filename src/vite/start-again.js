@@ -11,6 +11,8 @@
 function watch(words) {
   const page = document.documentElement;
   const again = ({ target }) => {
+    // A picture that is missing leaves a gap. The page works without it.
+    if (!/^(script|link)$/i.test(target.tagName)) return;
     const file = target.src || target.href || '';
     if (!file.startsWith(`${location.origin}/assets/`)) return;
     removeEventListener('error', again, true); // once is enough

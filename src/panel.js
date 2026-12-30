@@ -6,25 +6,36 @@
 
 export const isLeaving = (dialog) => 'leaving' in dialog.dataset;
 
-async function close(dialog, longest) {
-  if (!dialog.open || isLeaving(dialog)) return;
+const turns = new WeakMap(); // which way out a dialog is on
+
+async function close(dialog, longest, atOnce) {
+  if (!dialog.open || isLeaving(dialog)) return false;
+  const turn = {};
+  turns.set(dialog, turn);
   dialog.dataset.leaving = '';
   delete dialog.dataset.arrived;
-  const animations = dialog.getAnimations({ subtree: true });
-  // A busy browser or a hidden tab may never finish them.
-  await Promise.race([
-    Promise.allSettled(animations.map((a) => a.finished)),
-    new Promise((done) => setTimeout(done, longest)),
-  ]);
+  if (!atOnce) {
+    const animations = dialog.getAnimations({ subtree: true });
+    // A busy browser or a hidden tab may never finish them.
+    await Promise.race([
+      Promise.allSettled(animations.map((a) => a.finished)),
+      new Promise((done) => setTimeout(done, longest)),
+    ]);
+  }
+  // Opened again in the meantime, and perhaps already on its next way out.
+  if (!isLeaving(dialog) || turns.get(dialog) !== turn) return false;
   delete dialog.dataset.leaving;
   dialog.close();
+  return true;
 }
 
 /** Closes with Escape, a [data-dismiss] button, or a click beside the panel,
     unless `mayLeave` says no. It may take its time, to ask something first.
     `longest` is how many ms the way out can take. After that the panel is gone,
     so with a slow motion in the CSS, make it a little more than that.
-    Returns the function that closes it anyway. */
+    Returns the function that closes it anyway, and says whether it did:
+    `await close()`, or `close({ atOnce: true })` without the way out. To open a
+    panel again that is still on its way out, take [data-leaving] away. */
 export function setUpPanel(
   dialog,
   mayLeave = () => true,
@@ -63,5 +74,5 @@ export function setUpPanel(
     if (dialog.open && !isLeaving(dialog)) dialog.dataset.arrived = '';
   });
 
-  return () => close(dialog, longest);
+  return ({ atOnce = false } = {}) => close(dialog, longest, atOnce);
 }

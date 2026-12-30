@@ -9,6 +9,7 @@
 const TIME = 800; // ms
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const night = matchMedia('(prefers-color-scheme: dark)');
 const root = document.documentElement;
 
 const CHOICES = {
@@ -31,10 +32,13 @@ function apply(theme) {
   else root.dataset.theme = theme;
 }
 
-function keep(theme) {
-  if (theme === 'system') localStorage.removeItem('theme');
-  else localStorage.setItem('theme', theme);
+function keep(theme, key) {
+  if (theme === 'system') localStorage.removeItem(key);
+  else localStorage.setItem(key, theme);
 }
+
+const isDark = (theme = 'system') =>
+  theme === 'system' ? night.matches : theme === 'dark';
 
 let latest = null;
 
@@ -42,7 +46,10 @@ let latest = null;
     Until it is done, <html> has [data-theme-opening]: Safari leaves out every
     backdrop-filter in the meantime, so glass over text should be solid then. */
 async function open(theme, element) {
-  if (calm.matches || !document.startViewTransition) return apply(theme);
+  // From Auto to what the system says already: nothing to see.
+  const same = isDark(theme) === isDark(root.dataset.theme);
+  if (same || calm.matches || !document.startViewTransition)
+    return apply(theme);
 
   const { x, y, width, height } = element.getBoundingClientRect();
   const [cx, cy] = [x + width / 2, y + height / 2];
@@ -73,19 +80,24 @@ async function open(theme, element) {
 }
 
 /** Fills `host` with the three choices. Its look is up to the page.
+    A page that has its own three radios in there, with name="theme" and the values
+    system, light and dark, keeps them, with their names. `key` is where the choice
+    is kept, for a page that kept it somewhere already.
     Returns a function that gives them other names, for a page in more than one
     language: rename({ label: 'ערכת צבעים', system: 'אוטומטי', light: 'בהיר',
     dark: 'כהה' }). What is left out stays as it is. */
-export function setUpTheme(host) {
-  const saved = localStorage.getItem('theme');
+export function setUpTheme(host, { key = 'theme' } = {}) {
+  const saved = localStorage.getItem(key);
   const now = saved in CHOICES ? saved : 'system';
-  host.classList.add('theme-choice');
-  host.setAttribute('role', 'radiogroup');
-  host.setAttribute('aria-label', 'Theme');
-  host.innerHTML = Object.entries(CHOICES).map(radio).join('');
+  if (!host.querySelector('input[name=theme]')) {
+    host.classList.add('theme-choice');
+    host.setAttribute('role', 'radiogroup');
+    host.setAttribute('aria-label', 'Theme');
+    host.innerHTML = Object.entries(CHOICES).map(radio).join('');
+  }
   host.querySelector(`[value=${now}]`).checked = true;
   host.addEventListener('change', ({ target }) => {
-    keep(target.value);
+    keep(target.value, key);
     open(target.value, target.parentElement);
   });
 
