@@ -1,5 +1,5 @@
 /* The mark of what is chosen slides to the next choice. For a switch of radios in
-   their labels, tabs, or a menu with [aria-current]: put [data-slide] on what holds
+   their labels, buttons with [aria-pressed], or a menu with [aria-current]: put [data-slide] on what holds
    them. Where the browser can't, the page needs a look of its own for the choice.
 
      @supports (anchor-scope: --chosen) {
@@ -16,7 +16,8 @@
     isolation: isolate; /* so the mark is behind the words, and before the page */
     anchor-scope: --chosen, --aimed;
   }
-  :where([data-slide]) > :where([aria-current], :has(> :checked)) {
+  :where([data-slide])
+    > :where([aria-current], [aria-pressed='true'], :has(> :checked)) {
     anchor-name: --chosen;
   }
   :where([data-slide])::before,
