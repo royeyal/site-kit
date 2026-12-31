@@ -19,6 +19,8 @@ Small modules shared by my own sites. Behavior and a few measurements: every sit
 | `search-key.js` | `setUpSearchKey(input)`: `/` goes to the search, also with a Hebrew keyboard                                                                                                                                                                                       |
 | `side.js`       | `setUpSide({ side, toggle, scrim, narrow, move })`: a sidebar that stays as it was left, and a sheet on a narrow screen                                                                                                                                            |
 | `panel.js`      | `setUpPanel(dialog, mayLeave, { longest })`: the ways to close a `<dialog>`, with its way out. `mayLeave` can ask first, and `longest` allows a slow one. Returns `close({ atOnce })`, which says whether it closed: not when the panel was opened again meanwhile |
+| `details.js`    | `openSoftly(host, { time, easing })`: every `<details>` in there opens and closes softly, also those drawn later. No CSS needed. Pressed halfway, it goes back                                                                                                     |
+| `slide.css`     | The mark of a choice slides to the next one: `[data-slide]` on a switch, tabs or a menu. With `[data-slide='hover']` another one follows the mouse. Only CSS. How to use it is at the top of the file                                                              |
 | `keyboard.js`   | `watchKeyboard(fields)`: tells the CSS which part of the page the on-screen keyboard leaves free                                                                                                                                                                   |
 
 ### In the Worker, in scripts and in Vite
@@ -35,7 +37,7 @@ Small modules shared by my own sites. Behavior and a few measurements: every sit
 It isn't on npm. A project installs one version of it from GitHub:
 
 ```json
-"site-kit": "github:royeyal/site-kit#v1.7.0"
+"site-kit": "github:royeyal/site-kit#v1.8.0"
 ```
 
 ```js
@@ -77,7 +79,9 @@ While the new theme opens, `<html>` has `[data-theme-opening]`. Safari leaves ou
 
 **Don't focus a field while its panel is still sliding in, on a phone.** Safari 27.3 then scrolls the page behind the panel, and not what is in it. Focus the title instead, and let the keyboard come when the field is pressed.
 
-What the CSS can use: `[data-side]` on `<html>`, `open` or `closed`. `[data-leaving]` on a panel that is about to close, and `[data-arrived]` once it is in place. `[data-stuck]` on a section whose heading is held at the top. `[data-swiped]`, which is `start` or `end`, and `[data-full]` on a line, and `[data-in]` on its buttons. `.sorting` on a list, and `.lifted` and `.landing` on the row that moves. `[data-keyboard]`, `--seen` and `--seen-top` on `<html>`, for a page with an on-screen keyboard.
+**The mark of `slide.css` only slides if the switch stays the same element.** A page that draws everything again puts the new switch at the old choice first, asks for its size, and then chooses.
+
+What the CSS can use: `[data-closing]` on a `<details>` that is still open but on its way out. `[data-side]` on `<html>`, `open` or `closed`. `[data-leaving]` on a panel that is about to close, and `[data-arrived]` once it is in place. `[data-stuck]` on a section whose heading is held at the top. `[data-swiped]`, which is `start` or `end`, and `[data-full]` on a line, and `[data-in]` on its buttons. `.sorting` on a list, and `.lifted` and `.landing` on the row that moves. `[data-keyboard]`, `--seen` and `--seen-top` on `<html>`, for a page with an on-screen keyboard.
 
 npm 12 refuses packages from GitHub, so the project needs this line in its `.npmrc`. `root` allows only the ones it asks for itself:
 

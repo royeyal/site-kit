@@ -1,0 +1,56 @@
+/* The mark of what is chosen slides to the next choice. For a switch of radios in
+   their labels, tabs, or a menu with [aria-current]: put [data-slide] on what holds
+   them. Where the browser can't, the page needs a look of its own for the choice.
+
+     @supports (anchor-scope: --chosen) {
+       .switch :checked + span { background: none }
+       .switch::before { background: white; border-radius: 99px }
+     }
+
+   ::before is the mark. With [data-slide='hover'] there is an ::after too, which
+   follows the mouse, and goes back to the choice when the mouse leaves.
+   --slide is how it moves. Everything here can be overruled without effort. */
+@supports (anchor-scope: --chosen) {
+  :where([data-slide]) {
+    position: relative;
+    isolation: isolate; /* so the mark is behind the words, and before the page */
+    anchor-scope: --chosen, --aimed;
+  }
+  :where([data-slide]) > :where([aria-current], :has(> :checked)) {
+    anchor-name: --chosen;
+  }
+  :where([data-slide])::before,
+  :where([data-slide='hover'])::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    position-anchor: --chosen;
+    inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+    pointer-events: none;
+    transition:
+      inset var(--slide, 0.42s cubic-bezier(0.32, 0.72, 0, 1)),
+      opacity 0.25s ease;
+  }
+  :where([data-slide='hover'])::after {
+    opacity: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where([data-slide='hover']) > :where(:hover) {
+      anchor-name: --aimed;
+    }
+    /* The choice has a mark already. */
+    :where([data-slide='hover']) > :where([aria-current]:hover) {
+      anchor-name: --chosen, --aimed;
+    }
+    :where([data-slide='hover']:has(> :hover))::after {
+      position-anchor: --aimed;
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-slide])::before,
+    :where([data-slide='hover'])::after {
+      transition: none;
+    }
+  }
+}
