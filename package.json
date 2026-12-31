@@ -1,6 +1,6 @@
 {
   "name": "site-kit",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Small modules shared by Roy Eyal's own sites",
   "private": true,
   "type": "module",
