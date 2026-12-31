@@ -10,16 +10,27 @@ const running = new WeakMap(); // the animation of a <details>
 
 const heightOf = (details) => details.getBoundingClientRect().height;
 
+/** How tall it is when it's closed: until below its summary. It isn't closed to
+    measure that. At the end of a page the browser would scroll at once, and the page
+    would jump before anything moves. */
+function closedHeightOf(details) {
+  const { paddingBottom, borderBottomWidth } = getComputedStyle(details);
+  return (
+    details.querySelector('summary').getBoundingClientRect().bottom -
+    details.getBoundingClientRect().top +
+    parseFloat(paddingBottom) +
+    parseFloat(borderBottomWidth)
+  );
+}
+
 function turn(details, { time, easing }) {
   // On its way it is as tall as it looks now, and it goes back from there.
   const from = heightOf(details);
   running.get(details)?.cancel();
   const opens = !details.open || 'closing' in details.dataset;
 
-  // How tall it will be. Both are asked before anything is drawn.
-  details.open = opens;
-  const to = heightOf(details);
   details.open = true;
+  const to = opens ? heightOf(details) : closedHeightOf(details);
   if (opens) delete details.dataset.closing;
   else details.dataset.closing = '';
 

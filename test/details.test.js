@@ -7,6 +7,10 @@ globalThis.matchMedia = () => ({
     return isCalm;
   },
 });
+globalThis.getComputedStyle = () => ({
+  paddingBottom: '4px',
+  borderBottomWidth: '1px',
+});
 const { openSoftly } = await import('../src/details.js');
 const soon = () => new Promise((done) => setTimeout(done, 5));
 
@@ -20,8 +24,11 @@ function pretend() {
     now: null, // how tall it is on its way
     matches: (selector) => selector === 'details',
     getBoundingClientRect: () => ({
+      top: 100,
       height: details.now ?? (details.open ? 250 : 50),
     }),
+    // 45px tall, and with what is below it 50
+    querySelector: () => ({ getBoundingClientRect: () => ({ bottom: 145 }) }),
     animate(frames) {
       const move = { heights: frames.map((f) => f.height) };
       move.finished = new Promise((done, stop) => {
@@ -79,6 +86,18 @@ test('it stays open until it has shrunk', async () => {
     [false, false]
   );
   assert.equal(moves[0].openWhenLetGo, false); // or it would be seen open again
+});
+
+test('it is never closed to measure it, or the end of a page would jump', () => {
+  const { details, click } = pretend();
+  let open = true;
+  const values = [];
+  Object.defineProperty(details, 'open', {
+    get: () => open,
+    set: (value) => values.push((open = value)),
+  });
+  click();
+  assert.equal(values.includes(false), false);
 });
 
 test('pressed again on its way, it goes back from where it is', async () => {
